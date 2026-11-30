@@ -1,6 +1,7 @@
 import connectDB from "../configs/db.js";
 import User from "../models/User.js";
 import { Webhook } from "svix";
+import mongoose from "mongoose";
 
 const clerkWebhooks = async (req, res) => {
     try {
