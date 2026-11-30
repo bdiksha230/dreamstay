@@ -7,7 +7,10 @@ dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const connectDB = async () => {
     try {
+        console.log("Starting MongoDB connection...");
+
         if (mongoose.connection.readyState === 1) {
+            console.log("MongoDB already connected");
             return;
         }
 
@@ -17,6 +20,7 @@ const connectDB = async () => {
         });
 
         console.log("Database connected successfully");
+        console.log("MongoDB readyState:", mongoose.connection.readyState);
 
     } catch (error) {
         console.error("MongoDB connection error:", error.message);
