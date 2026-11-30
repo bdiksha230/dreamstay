@@ -19,29 +19,7 @@ app.use(clerkMiddleware());
 
 app.use("/api/clerk", clerkWebhooks)
 
-// Connect MongoDB before processing API requests
-// app.use(async (req, res, next) => {
-//     try {
-//         await connectDB();
-//         next();
-//     } catch (error) {
-//         console.error("Database connection failed:", error.message);
-//         res.status(500).json({
-//             success: false,
-//             message: "Database connection failed"
-//         });
-//     }
-// });
-
-// Clerk webhook must come before express.json()
-// app.post(
-//     "/api/clerk",
-//     express.raw({ type: "application/json" }),
-//     clerkWebhooks
-// );
-
-
-
+ 
 // API routes
 app.get('/', (req, res) => {
     res.send("API is working fine");
