@@ -1,8 +1,10 @@
+import connectDB from "../configs/db.js";
 import User from "../models/User.js";
 import { Webhook } from "svix";
 
 const clerkWebhooks = async (req, res) => {
     try {
+        await connectDB();
         // create svix instance with clerk webhook secret
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
@@ -14,7 +16,7 @@ const clerkWebhooks = async (req, res) => {
         };
 
         // verify headers
-       await whook.verify(JSON.stringify(req.body), headers)
+        await whook.verify(JSON.stringify(req.body), headers)
 
         const { data, type } = req.body
 
@@ -28,9 +30,11 @@ const clerkWebhooks = async (req, res) => {
         // switch cases for differnt event
         switch (type) {
             case "user.created": {
+                console.log("MongoDB readyState:", mongoose.connection.readyState);
                 await User.create(userData)
                 break;
             }
+
             case "user.updated": {
                 await User.findByIdAndUpdate(data.id, userData)
                 break;
