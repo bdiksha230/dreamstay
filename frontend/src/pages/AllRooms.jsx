@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { assets, facilityIcons, roomsDummyData } from '../assets/assets'
 import StarRating from '../component/StarRating'
 import Title from '../component/Title'
-import { useNavigate } from 'react-router-dom'
+import { useAppContext } from '../context/AppContext'
+import { useSearchParams } from 'react-router-dom'
 
 
 const CheckBox = ({ label, selected = false, onChange = () => { } }) => {
@@ -18,26 +19,35 @@ const CheckBox = ({ label, selected = false, onChange = () => { } }) => {
 const RadioButton = ({ label, selected = false, onChange = () => { } }) => {
     return (
         <label className='flex gap-3 item-center cursor-pointer mt-2 text-sm'>
-            <input type='radio'
+            <input
+                type='radio'
                 name="sortOption"
-                onChange={(e) => onChange(label)} />
+                checked={selected}
+                onChange={() => onChange(label)} />
             <span className='font-light select-none '>{label}</span>
         </label>
     )
 }
 
+
 const AllRooms = () => {
 
-    const navigate = useNavigate();
+    const { rooms, navigate, currency } = useAppContext()
+    const [searchParams, setSearchParams] = useSearchParams()
     const [openFilters, setOpenFilters] = useState(false)
+    const [selectedFilters, setSelectedFilters] = useState({
+        roomTypes: [],
+        priceRange: [],
+    })
+    const [selectedSort, setSelectedSort] = useState(' ')
 
     const roomTypes = [
         "single Bed",
         "Double Bed",
-        "Luxury Bed",
+        "Luxury room",
         "Family Suite",
     ];
-    const priceRanges = [
+    const priceRange = [
         "0 to 500",
         "500 to 1000",
         "1000 to 2000",
@@ -45,10 +55,80 @@ const AllRooms = () => {
 
     ];
     const sortOptions = [
-        "Price Low to high",
-        "Price high to low",
+        "Price Low to High",
+        "Price High to Low",
         "Newest First"
     ];
+
+    //handle chnages for filters and sorting
+    const handleFilterChange = (checked, value, type) => {
+        setSelectedFilters((prevFilters) => {
+            const updatedFilters = { ...prevFilters }
+            if (checked) {
+                updatedFilters[type].push(value);
+            } else {
+                updatedFilters[type] = updatedFilters[type].filter(item => item !== value)
+            }
+            return updatedFilters;
+        })
+    }
+
+    const handleSortChange = (sortOption) => {
+        setSelectedSort(sortOption)
+    }
+
+    // function to check if room matches the selected room type
+    const matchesRoomType = (room) => {
+        return selectedFilters.roomTypes.length === 0 ||
+            selectedFilters.roomTypes.some(
+                type => type.toLowerCase() === room.roomType?.toLowerCase()
+            );
+    };
+
+    // function to check if room matches the selected price range
+    const matchesPriceRange = (room) => {
+        return selectedFilters.priceRange.length == 0 || selectedFilters.priceRange.some(range => {
+            const [min, max] = range.split('to').map(Number);
+            return room.pricePerNight >= min && room.pricePerNight <= max;
+        })
+    }
+
+    // function to sort rooms based on selcted sort option
+    const sortRooms = (a, b) => {
+        if (selectedSort === 'Price Low to High') {
+            return a.pricePerNight - b.pricePerNight
+        }
+        if (selectedSort === 'Price High to Low') {
+            return b.pricePerNight - a.pricePerNight
+        }
+        if (selectedSort === 'Newest First') {
+            return new Date(b.createdAt) - new Date(a.createdAt)
+        }
+        return 0;
+    }
+
+    // Filter destination
+    const filterDestination = (room) => {
+        const destination = searchParams.get('destination')
+        if (!destination) return true;
+        return room.hotel.city.toLowerCase().includes(destination.toLowerCase())
+    }
+
+    // filter and sort room based on the selected filters and sort option
+    const filteredRooms = useMemo(() => {
+        return rooms.filter(room => matchesRoomType(room) && matchesPriceRange(room) && filterDestination(room)).sort(sortRooms)
+    }, [rooms, selectedFilters, selectedSort, searchParams])
+
+    // clear all filter
+    const clearFilter = () => {
+        setSelectedFilters({
+            roomTypes: [],
+            priceRange: [],
+        })
+        setSelectedSort('');
+        setSearchParams({})
+    }
+
 
 
     return (
@@ -56,7 +136,7 @@ const AllRooms = () => {
             <div>
                 <Title align="left" title="Hotel Rooms" subTitle="Take advantage of our limited-time offers and special packages to enhance your stay and create unforgettable memories." />
 
-                {roomsDummyData.map((room) => (
+                {filteredRooms.map((room) => (
                     <div key={room._id} className='flex flex-col md:flex-row items-start py-10 gap-6 border-b border-gray-300 last:pb-30 last:border-0'>
                         <img onClick={() => { navigate(`/rooms/${room._id}`); scrollTo(0, 0) }} src={room.images[0]} alt="hotel-img" title='View Room Details' className='max-h-65 md:w-1/2 rounded-xl shadow-1g object-cover cursor-pointer' />
 
@@ -104,28 +184,43 @@ const AllRooms = () => {
                             className='lg:hidden'>
                             {openFilters ? 'HIDE' : 'SHOW'}
                         </span>
-                        <span className='hidden lg:block'>CLEAR </span>
+                        <span
+                            onClick={clearFilter}
+                            className='hidden lg:block'
+                        >CLEAR </span>
                     </div>
                 </div>
                 <div className={`${openFilters ? 'h-auto' : 'h-0 lg:h-auto '} overflow-hidden transition-all duration-700`}>
                     <div className='px-5 pt-5'>
                         <p className='font-medium text-gray-800 pb-2'>Popular Filters</p>
                         {roomTypes.map((room, index) => (
-                            <CheckBox key={index} label={room} />
-
-
+                            <CheckBox
+                                key={index}
+                                label={room}
+                                selected={selectedFilters.roomTypes.includes(room)}
+                                onChange={(checked) => handleFilterChange(checked, room, 'roomTypes')}
+                            />
                         ))}
                     </div>
                     <div className='px-5 pt-5'>
                         <p className='font-medium text-gray-800 pb-2'>Price Range</p>
-                        {priceRanges.map((range, index) => (
-                            <CheckBox key={index} label={`${range}`} />
+                        {priceRange.map((range, index) => (
+                            <CheckBox
+                                key={index}
+                                label={`${currency} ${range}`}
+                                selected={selectedFilters.priceRange.includes(range)}
+                                onChange={(checked) => handleFilterChange(checked, range, 'priceRange')}
+                            />
                         ))}
                     </div>
                     <div className='px-5 pt-5 pb-7'>
                         <p className='font-medium text-gray-800 pb-2'>Popular Filters</p>
                         {sortOptions.map((option, index) => (
-                            <RadioButton key={index} label={option} />
+                            <RadioButton key={index}
+                                label={option}
+                                selected={selectedSort === option}
+                                onChange={() => handleSortChange(option)}
+                            />
                         ))}
                     </div>
                 </div>

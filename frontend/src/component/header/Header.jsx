@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { assets } from '../../assets/assets'
-import { UserButton, useClerk, useUser } from "@clerk/react";
+import { UserButton, useClerk } from "@clerk/react";
+import { useAppContext } from "../../context/AppContext";
 
 const BookIcon = () => (
     <svg className="w-4 h-4 text-gray-700" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" >
@@ -21,9 +22,8 @@ const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const { openSignIn } = useClerk()
-    const { user } = useUser()
-    const navigate = useNavigate()
     const location = useLocation()
+    const { user, navigate, isOwner, setShowHotelReg } = useAppContext()
 
     useEffect(() => {
 
@@ -52,7 +52,7 @@ const Header = () => {
             <Link to="/">
                 <div className="flex flex-col items-center">
                     <img src={assets.logo} className={` h-9 ${isScrolled && "   "}`} />
-                    <h3 className={` text-2xl font-playfair font-bold ${isScrolled ? "text-black " : "text-white"}`}>Dream Stay123</h3>
+                    <h3 className={` text-2xl font-playfair font-bold ${isScrolled ? "text-black " : "text-white"}`}>Dream Stay</h3>
                 </div>
             </Link>
 
@@ -64,10 +64,14 @@ const Header = () => {
                         <div className={`${isScrolled ? "bg-gray-700" : "bg-white"} h-0.5 w-0 group-hover:w-full transition-all duration-300`} />
                     </a>
                 ))}
-                <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`}
-                    onClick={() => navigate('/owner')}>
-                    Dashboard
-                </button>
+
+                {user && (
+                    <button className={`border px-4 py-1 text-sm font-light rounded-full cursor-pointer ${isScrolled ? 'text-black' : 'text-white'} transition-all`}
+                        onClick={() => isOwner ?  navigate('/owner') : setShowHotelReg(true)}>
+                        {isOwner ? 'Dashboard' : "List Your Hotel"}
+                    </button>
+                    )
+                }
             </div>
 
             {/* Desktop Right */}
@@ -126,8 +130,8 @@ const Header = () => {
                 ))}
 
                 {user && <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all"
-                    onClick={() => navigate('/owner')}>
-                    Dashboard
+                    onClick={() => isOwner ? navigate('/owner') : setShowHotelReg(true)}>
+                   {isOwner ? 'Dashboard' : 'List Your Hotel '}
                 </button>
                 }
 

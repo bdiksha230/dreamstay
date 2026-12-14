@@ -1,25 +1,22 @@
-import User from '../models/User.js'
+import User from '../models/User.js';
+import { getAuth } from '@clerk/express';
 
-
-//middleware to check if user is authenticated
-
+// Check user authentication
 export const protect = async (req, res, next) => {
     try {
-        const { userId } = req.auth 
+        const { userId } = getAuth(req);
 
-        // Check if user is authenticated
         if (!userId) {
-             res.status(401).json({
+            return res.status(401).json({
                 success: false,
                 message: "Not authenticated"
             });
         }
 
-        // Find user in MongoDB
         const user = await User.findById(userId);
 
         if (!user) {
-            res.status(404).json({
+            return res.status(404).json({
                 success: false,
                 message: "User not found"
             });
@@ -29,23 +26,9 @@ export const protect = async (req, res, next) => {
         next();
 
     } catch (error) {
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: error.message
         });
     }
 };
-
-
-
-// middleware to check if user is authenticated
-// export const protect = async (req, res, next) => {
-//     const { userId } = req.auth;
-//     if (userId) {
-//         res.json({ success: false, message: "not authenticated" })
-//     } else {
-//         const user = await User.findById(userId)
-//         req.user = user;
-//         next()
-//     }
-// }

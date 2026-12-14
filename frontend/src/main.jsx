@@ -13,6 +13,8 @@ import OwnerLayout from './pages/hotelOwner/OwnerLayout'
 import Dashboard from './pages/hotelOwner/Dashboard'
 import AddRoom from './pages/hotelOwner/AddRoom'
 import ListRoom from './pages/hotelOwner/ListRoom'
+import { AppProvider } from './context/AppContext'
+
 
 
 // Import your Publishable Key
@@ -25,7 +27,11 @@ if (!PUBLISHABLE_KEY) {
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <Layout />,
+    element: (
+      <AppProvider>
+        <Layout />
+      </AppProvider>
+    ),
     children: [
       {
         path: '',
