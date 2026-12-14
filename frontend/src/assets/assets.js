@@ -75,10 +75,14 @@ export const assets = {
 }
 
 export const cities = [
-    "Dubai",
-    "Singapore",
-    "New York",
-    "London",
+        "Mumbai",
+        "Pune",
+        "Nagpur",
+        "Thane",
+        "Nashik",
+        "Bengaluru",
+        "Delhi",
+        "Hydrabad",
 ];
 
 // Exclusive Offers Dummy Data
