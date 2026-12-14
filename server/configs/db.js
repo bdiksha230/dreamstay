@@ -3,7 +3,7 @@ import dns from 'node:dns'
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
- 
+
 
 const connectDB = async () => {
     try {
@@ -20,6 +20,9 @@ const connectDB = async () => {
         });
 
         console.log("Database connected successfully");
+
+        console.log("Database name:", mongoose.connection.name);
+        console.log("Database host:", mongoose.connection.host);
         console.log("MongoDB readyState:", mongoose.connection.readyState);
 
     } catch (error) {
