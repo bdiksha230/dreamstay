@@ -22,6 +22,9 @@ export const protect = async (req, res, next) => {
             });
         }
 
+        console.log("Clerk User ID:", userId);
+        console.log("MongoDB User Found:", !!user);
+
         req.user = user;
         next();
 
