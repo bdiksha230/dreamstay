@@ -11,7 +11,7 @@ const Dashboard = () => {
     const [dashboardData, setDashboardData] = useState({
         bookings: [],
         totalBookings: 0,
-        totalRevenue: 0,
+        totalRevenue: 0, 
     })
 
     const fetchDashboardData = async ()=> {
@@ -86,7 +86,7 @@ const Dashboard = () => {
                                     {item.room.roomType}
                                 </td>
                                 <td className='py-3 px-4 text-gray-700 border-t border-gray-300 text-center'>
-                                    &{item.totalPrice}
+                                    {currency}{item.totalPrice}
                                 </td>
                                 <td className='py-3 px-4 border-t border-gray-300 flex'>
                                     <button className={`py-1 px-3 text-sm rounded-full mx-auto 

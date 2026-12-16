@@ -18,12 +18,7 @@ const connectDB = async () => {
             dbName: "dreamstay",
             serverSelectionTimeoutMS: 10000
         });
-
-        console.log("Database connected successfully");
-
-        console.log("Database name:", mongoose.connection.name);
-        console.log("Database host:", mongoose.connection.host);
-        console.log("MongoDB readyState:", mongoose.connection.readyState);
+ 
 
     } catch (error) {
         console.error("MongoDB connection error:", error.message);

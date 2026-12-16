@@ -1,7 +1,8 @@
 import transporter from "../configs/nodemailer.js";
 import Booking from "../models/Booking.js"
 import Hotel from "../models/Hotel.js";
-import Room from "../models/Room.js"; 
+import Room from "../models/Room.js";
+import stripe from 'stripe'
 
 // function to check availabilty of room
 const checkAvailability = async ({ checkInDate, checkOutDate, room }) => {
@@ -98,12 +99,12 @@ export const createBooking = async (req, res) => {
         }
 
         await transporter.sendMail(mailOptions)
-        
+
         res.json({ success: true, message: "Booking created successfully" })
 
     } catch (error) {
         console.log(error)
-        res.json({ success: false, message: "Filed to create booking" })
+        res.json({ success: false, message: "Failed to create booking" })
     }
 }
 
@@ -125,7 +126,7 @@ export const getUserBookings = async (req, res) => {
 // get booking revenue for owner
 export const getHotelBookings = async (req, res) => {
     try {
-        const hotel = await Hotel.findOne({ owner: req.auth.userId });
+        const hotel = await Hotel.findOne({ owner: req.user._id });
         if (!hotel) {
             return res.json({ success: false, message: "No hotel found" });
         }
@@ -139,7 +140,48 @@ export const getHotelBookings = async (req, res) => {
         res.json({ success: true, dashboardData: { totalBookings, totalReveune, bookings } })
 
 
-    } catch (error) {
-        res.json({ success: false, message: "Filed to fetach bookings" })
+    } catch (error) { 
+        res.json({ success: false, message: "Failed to fetch bookings" })
+    }
+}
+
+// stripe payment
+export const stripePyament = async (req, res) => {
+    try {
+        const {bookingId} = req.body
+        const booking = await Booking.findById(bookingId)
+        const roomData = await Room.findById(booking.room).populate('hotel')
+        const totalPrice = booking.totalPrice
+        const {origin } = req.headers
+
+        const stripeInstance = new stripe(process.env.STRIPE_SECRET_KEY)
+
+        const line_items = [
+            {
+                price_data: {
+                    currency: "inr",
+                    product_data: {
+                        name: roomData.hotel.name,
+                    },
+                    unit_amount : totalPrice * 100
+                },
+                quantity : 1,
+            }
+        ]
+
+        // create checkout session
+        const session = await stripeInstance.checkout.sessions.create({
+            line_items,
+            mode: "payment",
+            success_url: `${origin}/loader/my-bookings`,
+            cancel_url: `${origin}/my-bookings`,
+            metadata: {
+                bookingId,
+            }
+        })
+        res.json({success: true, url: session.url})
+
+    } catch(error) {
+        res.json({success: false, message: "Payment Failed"})
     }
 }

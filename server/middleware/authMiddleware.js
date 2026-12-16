@@ -20,10 +20,7 @@ export const protect = async (req, res, next) => {
                 success: false,
                 message: "User not found"
             });
-        }
-
-        console.log("Clerk User ID:", userId);
-        console.log("MongoDB User Found:", !!user);
+        } 
 
         req.user = user;
         next();

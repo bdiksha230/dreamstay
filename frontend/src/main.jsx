@@ -14,6 +14,7 @@ import Dashboard from './pages/hotelOwner/Dashboard'
 import AddRoom from './pages/hotelOwner/AddRoom'
 import ListRoom from './pages/hotelOwner/ListRoom'
 import { AppProvider } from './context/AppContext'
+import Loader from './component/Loader'
 
 
 
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
       {
         path: '/my-bookings',
         element: <MyBookings />
+      },
+      {
+        path: '/loader/:nextUrl',
+        element: <Loader />
       },
       {
         path: '/owner',

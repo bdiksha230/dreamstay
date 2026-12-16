@@ -2,29 +2,68 @@ import React, { useState } from 'react'
 import heroimg from '../assets/heroImage.png'
 import { assets, cities } from '../assets/assets'
 import { useAppContext } from '../context/AppContext'
+import toast from 'react-hot-toast'
 
 const Hero = () => {
 
-    const { navigate, getToken, axios, setSearchedCities} = useAppContext()
+    const { navigate, getToken, axios, setSearchedCities } = useAppContext()
     const [destination, setDestination] = useState("")
 
-    const onSearch = async (e) => {
-        e.preventDefault()
-        navigate(`/rooms?destination=${destination}`)
+    // const onSearch = async (e) => {
+    //     e.preventDefault()
 
-        // call api to save recent searched city
-        await axios.post('/api/user/store-recent-search', {recentSearchedCity : destination}, {
-            headers: {Authorization: `Bearer ${await getToken()}`}
-        })
-        // add destination to searchedcities max 3 recent cities
-        setSearchedCities((prevSearchedCities) => {
-            const updatedSearchedCities = [...prevSearchedCities, destination]
-            if(updatedSearchedCities.length > 3){
-                updatedSearchedCities.shift()
+    //     navigate(`/rooms?destination=${destination}`)
+
+    //     // call api to save recent searched city
+    //     await axios.post('/api/user/store-recent-search', { recentSearchedCity: destination }, {
+    //         headers: { Authorization: `Bearer ${await getToken()}` }
+    //     })
+    //     // add destination to searchedcities max 3 recent cities
+    //     setSearchedCities((prevSearchedCities) => {
+    //         const updatedSearchedCities = [...prevSearchedCities, destination]
+    //         if (updatedSearchedCities.length > 3) {
+    //             updatedSearchedCities.shift()
+    //         }
+    //         return updatedSearchedCities
+    //     })
+    // }
+
+
+    const onSearch = async (e) => {
+        e.preventDefault();
+
+        try {
+            // Get all rooms
+            const { data } = await axios.get('/api/rooms');
+
+            // Check destination
+            const availableRooms = data.rooms.filter(
+                (room) => room.hotel?.city?.toLowerCase() === destination.trim().toLowerCase()
+            );
+
+            if (availableRooms.length === 0) {
+                toast.error(`Sorry! No hotels available in ${destination}`);
+                return;
             }
-            return updatedSearchedCities
-        })
-    }
+
+            // Save recent searched city
+            await axios.post('/api/user/store-recent-search',
+                { recentSearchedCity: destination },
+                {
+                    headers: { Authorization: `Bearer ${await getToken()}` }
+                }
+            );
+
+            setSearchedCities((prev) => [...prev, destination].slice(-3));
+
+            // Navigate to rooms page
+            navigate(`/rooms?destination=${destination}`);
+
+        } catch (error) {
+            toast.error("Something went wrong!");
+        }
+    };
+
 
 
     return (
