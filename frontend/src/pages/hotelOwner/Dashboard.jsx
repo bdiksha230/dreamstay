@@ -6,35 +6,36 @@ import toast from 'react-hot-toast'
 
 const Dashboard = () => {
 
-    const {currency, user, getToken, axios} = useAppContext()
+    const { currency, user, getToken, axios } = useAppContext()
 
     const [dashboardData, setDashboardData] = useState({
         bookings: [],
         totalBookings: 0,
-        totalRevenue: 0, 
+        totalRevenue: 0,
     })
 
-    const fetchDashboardData = async ()=> {
+    const fetchDashboardData = async () => {
         try {
-            const {data} = await axios.get('/api/bookings/hotel', 
-                {headers: 
-                    {Authorization : `Bearer ${await getToken()}`}
+            const { data } = await axios.get('/api/bookings/hotel',
+                {
+                    headers:
+                        { Authorization: `Bearer ${await getToken()}` }
                 }
             )
-            if(data.success){
+            if (data.success) {
                 setDashboardData(data.dashboardData)
-            }else {
+            } else {
                 toast.error(data.message)
             }
         } catch (error) {
             toast.error(error.message)
-            
-            
+
+
         }
     }
 
     useEffect(() => {
-        if(user) fetchDashboardData()
+        if (user) fetchDashboardData()
     }, [user])
 
     return (
@@ -83,7 +84,7 @@ const Dashboard = () => {
                                     {item.user.username}
                                 </td>
                                 <td className='py-3 px-4 text-gray-700 border-t border-gray-300 max-sm:hidden'>
-                                    {item.room.roomType}
+                                    {item.room?.roomType || "Room unavailable"}
                                 </td>
                                 <td className='py-3 px-4 text-gray-700 border-t border-gray-300 text-center'>
                                     {currency}{item.totalPrice}
